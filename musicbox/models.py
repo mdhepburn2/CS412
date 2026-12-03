@@ -1,0 +1,87 @@
+from django.db import models
+from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator, MaxValueValidator
+
+# Create your models here.
+class Profile(models.Model):
+    '''class for a user profile'''
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='musicbox_profile')
+    username = models.TextField()
+    bio = models.TextField(blank=True)
+    profile_image_url = models.URLField(blank=True)
+    join_date = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        '''return a string representation of a profile'''
+        return f'@{self.username}'
+
+class Album(models.Model):
+    '''class to store a album result from the api'''
+    external_id = models.IntegerField(unique=True) #id from api album
+    title = models.TextField()
+    artist_name = models.TextField()
+    cover_url = models.URLField(blank=True)
+    release_date = models.DateField(blank=True, null=True)
+    genre = models.TextField(blank=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        '''return a string representation of an album'''
+        return f'{self.title} by {self.artist_name}'
+
+class Review(models.Model):
+    '''class for a review a user makes on an album'''
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    album = models.ForeignKey(Album, on_delete=models.CASCADE)
+    rating = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(10)]
+    ) # 1-10, shown as half stars
+    liked = models.BooleanField(default=False)
+    text = models.TextField(blank=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('profile', 'album') # one review per user per album
+
+    def __str__(self):
+        '''return a string representation of a review'''
+        return f'@{self.profile.username} rated {self.album.title}: {self.rating}/10'
+
+class Follow(models.Model):
+     '''Relationship between profiles to indicate one follows the other'''
+
+     profile = models.ForeignKey(
+          Profile,
+          on_delete=models.CASCADE,
+          related_name='profile'
+     ) # the profile being followed
+
+     follower_profile = models.ForeignKey(
+          Profile,
+          on_delete=models.CASCADE,
+          related_name='follower_profile'
+     ) # the profile doing the following
+
+     timestamp = models.DateTimeField(auto_now_add=True)
+
+     class Meta:
+          unique_together = ('profile', 'follower_profile')
+
+     def __str__(self):
+          '''return a string representation of a following relationship'''
+          return f'@{self.follower_profile.username} follows @{self.profile.username}'
+
+class FavoriteAlbum(models.Model):
+    '''one of a profile's top four albums'''
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    album = models.ForeignKey(Album, on_delete=models.CASCADE)
+    position = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(4)]
+    )
+
+    class Meta:
+        unique_together = [('profile', 'position'), ('profile', 'album')]
+
+    def __str__(self):
+        '''return a string representation of a favorite album'''
+        return f"#{self.position} on @{self.profile.username}'s top four: {self.album}"

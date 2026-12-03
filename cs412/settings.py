@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'dadjokes',
     # 'corsheaders',
+    'musicbox',
 ]
 
 MIDDLEWARE = [
