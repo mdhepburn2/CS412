@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.urls import reverse
 
 # Create your models here.
 class Profile(models.Model):
@@ -29,6 +30,10 @@ class Album(models.Model):
         '''return a string representation of an album'''
         return f'{self.title} by {self.artist_name}'
 
+    def get_absolute_url(self):
+        '''return url to album'''
+        return reverse('show_album', kwargs={'id': self.external_id})
+
 class Review(models.Model):
     '''class for a review a user makes on an album'''
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
@@ -49,6 +54,10 @@ class Review(models.Model):
     def __str__(self):
         '''return a string representation of a review'''
         return f'@{self.profile.username} rated {self.album.title}: {self.rating}/10'
+
+    def get_absolute_url(self):
+        '''return url to review'''
+        return reverse('show_review', kwargs={'pk': self.pk})
 
 class Follow(models.Model):
     '''Relationship between profiles to indicate one follows the other'''

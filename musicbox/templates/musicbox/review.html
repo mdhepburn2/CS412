@@ -1,0 +1,27 @@
+{% extends 'musicbox/base.html' %}
+
+{% block content %}
+    <div class="review">
+        <!-- the album being reviewed -->
+        <a href="{% url 'show_album' review.album.external_id %}">
+            {% if review.album.cover_url %}
+                <img src="{{review.album.cover_url}}" alt="Cover of {{review.album.title}}">
+            {% endif %}
+            <h2>{{review.album.title}}</h2>
+        </a>
+        <h3>By {{review.album.artist_name}}</h3>
+
+        <!-- review -->
+        <p>Reviewed by @{{review.profile.username}} on {{review.timestamp|date:"F j, Y"}}</p>
+        <p>Rating: {{review.get_rating_display}}</p>
+        {% if review.liked %}
+            <p>♥ Liked</p>
+        {% endif %}
+
+        {% if review.text %}
+            <p>{{review.text}}</p>
+        {% else %}
+            <p>No written review.</p>
+        {% endif %}
+    </div>
+{% endblock %}

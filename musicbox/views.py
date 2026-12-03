@@ -59,7 +59,7 @@ def get_or_cache_album(id):
 
     genres = data.get('genres', {}).get('data', [])
 
-    return Album.objects.create(
+    Album.objects.create(
         external_id=data['id'],
         title=data['title'],
         artist_name=data['artist']['name'],
@@ -67,6 +67,9 @@ def get_or_cache_album(id):
         release_date=data.get('release_date') or None,
         genre=genres[0]['name'] if genres else '',
     )
+
+    # reload from the db so release_date is a real date instead of the api's string
+    return Album.objects.get(external_id=id)
 
 class MusicLRM(LoginRequiredMixin):
     '''subclass for repetitive methods of login required mixin'''
@@ -121,6 +124,12 @@ class ReviewCreateView(MusicLRM, CreateView):
 
         response = super().form_valid(form)
         return response
+
+class ReviewDetailView(DetailView):
+    '''class to show a review'''
+    template_name = 'musicbox/review.html'
+    model = Review
+    context_object_name = 'review'
 
 class CreateProfileView(CreateView):
     '''view to register a new user account and musicbox profile'''
