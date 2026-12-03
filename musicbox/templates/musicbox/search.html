@@ -1,0 +1,14 @@
+{% extends 'musicbox/base.html' %}
+
+{% block content %}
+    <form action="">
+        <input type="text" name="query">
+        <input type="submit" value="Search">
+    </form>
+    <div class="albums">
+        {% for album in albums %}
+            <img src="{{album.cover_medium}}" alt="">
+            <p>{{album.title}}</p>
+        {% endfor %}
+    </div>
+{% endblock %}
