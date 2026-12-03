@@ -10,6 +10,8 @@ urlpatterns = [
     path('album/<int:id>', AlbumDetailView.as_view(), name='show_album'),
     path('album/<int:id>/review', ReviewCreateView.as_view(), name='create_review'),
     path('review/<int:pk>', ReviewDetailView.as_view(), name='show_review'),
+    path('profile/', UserProfileView.as_view(), name='musicbox_user_profile'),
+    path('profile/<int:pk>', ProfileDetailView.as_view(), name='musicbox_profile'),
 
     # auth urls (prefixed so they don't clash with mini_insta's login/logout)
     path('login/', auth_views.LoginView.as_view(template_name='musicbox/login.html'), name='musicbox_login'),

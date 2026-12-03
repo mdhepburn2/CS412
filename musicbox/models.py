@@ -16,6 +16,14 @@ class Profile(models.Model):
         '''return a string representation of a profile'''
         return f'@{self.username}'
 
+    def get_all_reviews(self):
+        '''get all the reviews made by this user'''
+        return Review.objects.filter(profile=self).order_by('-timestamp')
+
+    def get_top_four(self):
+        '''get this profiles top 4 albums'''
+        return FavoriteAlbum.objects.filter(profile=self).order_by('-position')
+
 class Album(models.Model):
     '''class to store a album result from the api'''
     external_id = models.IntegerField(unique=True) #id from api album

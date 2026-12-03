@@ -1,0 +1,55 @@
+{% extends 'musicbox/base.html' %}
+
+{% block content %}
+    <!-- profile info -->
+    <div class="profile">
+        {% if profile.profile_image_url %}
+            <img src="{{profile.profile_image_url}}" alt="Profile picture of @{{profile.username}}">
+        {% endif %}
+        <div>
+            <h2>@{{profile.username}}</h2>
+            {% if profile.bio %}
+                <p>{{profile.bio}}</p>
+            {% endif %}
+            <p>Joined {{profile.join_date|date:"F j, Y"}}</p>
+        </div>
+    </div>
+
+    <!-- top four albums -->
+    <h3>Top Four</h3>
+    <div class="top-four">
+        {% for favorite in profile.get_top_four %}
+            <a href="{% url 'show_album' favorite.album.external_id %}">
+                {% if favorite.album.cover_url %}
+                    <img src="{{favorite.album.cover_url}}" alt="Cover of {{favorite.album.title}}">
+                {% endif %}
+                <p>{{favorite.album.title}}</p>
+            </a>
+        {% empty %}
+            <p>No top four albums yet.</p>
+        {% endfor %}
+    </div>
+
+    <!-- all reviews by this user -->
+    <h3>Recent Reviews</h3>
+    <div class="reviews">
+        {% for review in profile.get_all_reviews %}
+            <div class="review">
+                <a href="{% url 'show_review' review.pk %}">
+                    {% if review.album.cover_url %}
+                        <img src="{{review.album.cover_url}}" alt="Cover of {{review.album.title}}">
+                    {% endif %}
+                    <h4>{{review.album.title}}</h4>
+                </a>
+                <p>By {{review.album.artist_name}}</p>
+                <p class="rating">{{review.get_rating_display}}{% if review.liked %} <span class="liked">♥</span>{% endif %}</p>
+                {% if review.text %}
+                    <p>{{review.text}}</p>
+                {% endif %}
+                <p class="when">{{review.timestamp|date:"F j, Y"}}</p>
+            </div>
+        {% empty %}
+            <p>No reviews yet.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,16 +1,25 @@
 {% extends 'musicbox/base.html' %}
 
 {% block content %}
-    <h2>{{album.title}}</h2>
-    <h3>By {{album.artist_name}}</h3>
-    {% if album.cover_url %}
-        <img src="{{album.cover_url}}" alt="Cover of {{album.title}}">
-    {% endif %}
+    <div class="detail">
+        <div class="cover">
+            {% if album.cover_url %}
+                <img src="{{album.cover_url}}" alt="Cover of {{album.title}}">
+            {% endif %}
+        </div>
 
-    <p>Released: {% if album.release_date %}{{album.release_date|date:"F j, Y"}}{% else %}Unknown{% endif %}</p>
-    <p>Genre: {{album.genre|default:"Unknown"}}</p>
+        <div>
+            <h2>{{album.title}}</h2>
+            <h3>By {{album.artist_name}}</h3>
 
-    {% if user.is_authenticated %}
-        <a href="{% url 'create_review' album.external_id %}">Review this album</a>
-    {% endif %}
+            <div class="facts">
+                <p>Released: {% if album.release_date %}{{album.release_date|date:"F j, Y"}}{% else %}Unknown{% endif %}</p>
+                <p>Genre: {{album.genre|default:"Unknown"}}</p>
+            </div>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_review' album.external_id %}" class="button-link">Review this album</a>
+            {% endif %}
+        </div>
+    </div>
 {% endblock %}

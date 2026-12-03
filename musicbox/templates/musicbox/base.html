@@ -1,29 +1,41 @@
-<html>
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>MusicBox</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+        <link rel="stylesheet" href="{% static 'music-styles.css' %}">
     </head>
     <body>
-        <h1>Music Box</h1>
-        <nav>
-            {% if request.user.is_authenticated %}
-                <p>Logged in as: @{{request.user}}</p>
-            {% else %}
-                <p>Not logged in</p>
-            {% endif %}
-            <ul>
-                <li><a href="{% url 'musicbox_search' %}">Search</a></li>
-            </ul>
-            {% if request.user.is_authenticated %}
-                <form method="post" action="{% url 'musicbox_logout' %}">
-                    {% csrf_token %}
-                    <input type="submit" value="Logout">
-                </form>
-            {% else %}
-                <a href="{% url 'musicbox_login' %}">Login</a>
-                <a href="{% url 'musicbox_create_profile' %}">Create account</a>
-            {% endif %}
-        </nav>
-        {% block content %}
-        {% endblock %}
+        <header class="site-header">
+            <h1><a href="{% url 'musicbox_search' %}">MusicBox</a></h1>
+            <nav>
+                {% if request.user.is_authenticated %}
+                    <p>Logged in as <a href="{% url 'musicbox_user_profile' %}">@{{request.user}}</a></p>
+                {% else %}
+                    <p>Not logged in</p>
+                {% endif %}
+                <ul>
+                    <li><a href="{% url 'musicbox_search' %}">Search</a></li>
+                </ul>
+                {% if request.user.is_authenticated %}
+                    <form method="post" action="{% url 'musicbox_logout' %}">
+                        {% csrf_token %}
+                        <input type="submit" value="Logout">
+                    </form>
+                {% else %}
+                    <a href="{% url 'musicbox_login' %}">Login</a>
+                    <a href="{% url 'musicbox_create_profile' %}">Create account</a>
+                {% endif %}
+            </nav>
+        </header>
+        <main>
+            {% block content %}
+            {% endblock %}
+        </main>
     </body>
 </html>

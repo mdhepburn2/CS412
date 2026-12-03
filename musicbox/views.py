@@ -168,3 +168,19 @@ class CreateProfileView(CreateView):
     def get_success_url(self):
         '''send the new user to the search page'''
         return reverse('musicbox_search')
+
+class ProfileDetailView(DetailView):
+    '''class to show a profile'''
+    template_name = 'musicbox/show_profile.html'
+    model = Profile
+    context_object_name = 'profile'
+
+class UserProfileView(MusicLRM, ProfileDetailView):
+    '''class to show the logged in user's profile'''
+
+    def get_object(self, queryset = ...):
+        '''get the signed in user profile as the object'''
+        profile = Profile.objects.filter(user=self.request.user).first()
+        if profile is None:
+            raise Http404('No MusicBox profile for this account')
+        return profile
