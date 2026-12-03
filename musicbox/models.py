@@ -48,28 +48,28 @@ class Review(models.Model):
         return f'@{self.profile.username} rated {self.album.title}: {self.rating}/10'
 
 class Follow(models.Model):
-     '''Relationship between profiles to indicate one follows the other'''
+    '''Relationship between profiles to indicate one follows the other'''
 
-     profile = models.ForeignKey(
-          Profile,
-          on_delete=models.CASCADE,
-          related_name='profile'
-     ) # the profile being followed
+    profile = models.ForeignKey(
+        Profile,
+        on_delete=models.CASCADE,
+        related_name='profile'
+    ) # the profile being followed
 
-     follower_profile = models.ForeignKey(
-          Profile,
-          on_delete=models.CASCADE,
-          related_name='follower_profile'
-     ) # the profile doing the following
+    follower_profile = models.ForeignKey(
+        Profile,
+        on_delete=models.CASCADE,
+        related_name='follower_profile'
+    ) # the profile doing the following
 
-     timestamp = models.DateTimeField(auto_now_add=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
 
-     class Meta:
-          unique_together = ('profile', 'follower_profile')
+    class Meta:
+        unique_together = ('profile', 'follower_profile')
 
-     def __str__(self):
-          '''return a string representation of a following relationship'''
-          return f'@{self.follower_profile.username} follows @{self.profile.username}'
+    def __str__(self):
+        '''return a string representation of a following relationship'''
+        return f'@{self.follower_profile.username} follows @{self.profile.username}'
 
 class FavoriteAlbum(models.Model):
     '''one of a profile's top four albums'''

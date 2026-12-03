@@ -7,8 +7,10 @@
     </form>
     <div class="albums">
         {% for album in albums %}
-            <img src="{{album.cover_medium}}" alt="">
-            <p>{{album.title}}</p>
+            <a href="{% url 'show_album' album.id %}">
+                <img src="{{album.cover_medium}}" alt="">
+                <p>{{album.title}}</p>
+            </a>
         {% endfor %}
     </div>
 {% endblock %}
