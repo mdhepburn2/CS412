@@ -4,6 +4,25 @@
     </head>
     <body>
         <h1>Music Box</h1>
+        <nav>
+            {% if request.user.is_authenticated %}
+                <p>Logged in as: @{{request.user}}</p>
+            {% else %}
+                <p>Not logged in</p>
+            {% endif %}
+            <ul>
+                <li><a href="{% url 'musicbox_search' %}">Search</a></li>
+            </ul>
+            {% if request.user.is_authenticated %}
+                <form method="post" action="{% url 'musicbox_logout' %}">
+                    {% csrf_token %}
+                    <input type="submit" value="Logout">
+                </form>
+            {% else %}
+                <a href="{% url 'musicbox_login' %}">Login</a>
+                <a href="{% url 'musicbox_create_profile' %}">Create account</a>
+            {% endif %}
+        </nav>
         {% block content %}
         {% endblock %}
     </body>

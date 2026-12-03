@@ -1,0 +1,18 @@
+{% extends 'musicbox/base.html' %}
+
+{% block content %}
+
+    <h2>Login to MusicBox</h2>
+    <form action="{% url 'musicbox_login' %}" method="POST">
+        {% csrf_token %}
+        {{form}}
+        <input type="submit" value="Login">
+        <a href="{% url 'musicbox_create_profile' %}">Create new account</a>
+        {% if request.GET.next %}
+            <input type="hidden" name="next" value="{{request.GET.next}}">
+        {% else %}
+            <input type="hidden" name="next" value="{% url 'musicbox_search' %}">
+        {% endif %}
+    </form>
+
+{% endblock %}

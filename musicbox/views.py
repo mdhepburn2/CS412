@@ -1,7 +1,12 @@
 from django.shortcuts import render
 from django.views.generic import *
 from .models import *
+from .forms import *
 from django.http import Http404
+from django.urls import reverse
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import login
 
 import json
 from urllib.parse import urlencode
@@ -36,31 +41,6 @@ def search_albums(query):
 
     return data.get('data', [])
 
-# Create your views here.
-class SearchView(TemplateView):
-    '''view to search for an album from api'''
-    template_name='musicbox/search.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        query = self.request.GET.get('query')
-        albums = search_albums(query)
-        context['albums'] = albums
-        return context
-
-class AlbumDetailView(DetailView):
-    '''view to see a detailed album. checks db first and adds it if not there'''
-    model = Album
-    template_name = 'musicbox/show_album.html'
-    context_object_name = 'album'
-
-    def get_object(self, queryset = ...):
-        id = self.kwargs['id']
-        album = get_or_cache_album(id)
-        if album is None:
-            raise Http404('Album not found')
-        return album
-
 def get_or_cache_album(id):
     '''checks db for album under id and creates it if needed'''
     album = Album.objects.filter(external_id=id).first()
@@ -87,3 +67,95 @@ def get_or_cache_album(id):
         release_date=data.get('release_date') or None,
         genre=genres[0]['name'] if genres else '',
     )
+
+class MusicLRM(LoginRequiredMixin):
+    '''subclass for repetitive methods of login required mixin'''
+
+    def get_login_url(self):
+        '''method to take user to login page if not signed in'''
+        return reverse('musicbox_login')
+
+    def get_user_profile(self):
+        '''find the profile of a logged in user'''
+        user = self.request.user
+        profile = Profile.objects.get(user=user)
+        return profile
+
+# Create your views here.
+class SearchView(TemplateView):
+    '''view to search for an album from api'''
+    template_name='musicbox/search.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        query = self.request.GET.get('query')
+        albums = search_albums(query)
+        context['albums'] = albums
+        return context
+
+class AlbumDetailView(DetailView):
+    '''view to see a detailed album. checks db first and adds it if not there'''
+    model = Album
+    template_name = 'musicbox/show_album.html'
+    context_object_name = 'album'
+
+    def get_object(self, queryset = ...):
+        id = self.kwargs['id']
+        album = get_or_cache_album(id)
+        if album is None:
+            raise Http404('Album not found')
+        return album
+
+class ReviewCreateView(MusicLRM, CreateView):
+    '''class to create a new review'''
+    template_name = 'musicbox/review_form.html'
+    model = Review
+    form_class = CreateReviewForm
+
+    def form_valid(self, form):
+        form.instance.profile = self.get_user_profile()
+
+        id = self.kwargs.get('id')
+        album = get_or_cache_album(id)
+        form.instance.album = album
+
+        response = super().form_valid(form)
+        return response
+
+class CreateProfileView(CreateView):
+    '''view to register a new user account and musicbox profile'''
+
+    template_name = 'musicbox/create_profile_form.html'
+    form_class = CreateProfileForm
+    model = Profile
+
+    def get_context_data(self, **kwargs):
+        '''add the usercreationform to context'''
+        context = super().get_context_data(**kwargs)
+        context['ucform'] = UserCreationForm
+
+        return context
+
+    def form_valid(self, form):
+        '''connect a newly created profile to user'''
+
+        # reconstruct the user from post
+        userform = UserCreationForm(self.request.POST)
+
+        if userform.is_valid():
+            user = userform.save()
+            login(self.request, user, backend='django.contrib.auth.backends.ModelBackend')
+
+            # add the user username to profile username so they match
+            form.instance.username = user.username
+
+            # add user to profile
+            form.instance.user = user
+
+            return super().form_valid(form)
+        else:
+            return self.form_invalid(form)
+
+    def get_success_url(self):
+        '''send the new user to the search page'''
+        return reverse('musicbox_search')

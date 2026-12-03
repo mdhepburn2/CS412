@@ -34,7 +34,10 @@ class Review(models.Model):
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
     album = models.ForeignKey(Album, on_delete=models.CASCADE)
     rating = models.IntegerField(
-        validators=[MinValueValidator(1), MaxValueValidator(10)]
+        choices=[
+            (1, '0.5 stars'), (2, '1 star'), (3, '1.5 stars'), (4, '2 stars'), (5, '2.5 stars'),
+            (6, '3 stars'), (7, '3.5 stars'), (8, '4 stars'), (9, '4.5 stars'), (10, '5 stars'),
+        ]
     ) # 1-10, shown as half stars
     liked = models.BooleanField(default=False)
     text = models.TextField(blank=True)
