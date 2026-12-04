@@ -1,3 +1,7 @@
+# File: views.py
+# Author: Matthew Hepburn, 12/3/2026
+# Description: views file that renders pages for musicbox and looks up albums from the deezer api
+
 from django.shortcuts import render
 from django.views.generic import *
 from .models import *
@@ -90,6 +94,7 @@ class SearchView(TemplateView):
     template_name='musicbox/search.html'
 
     def get_context_data(self, **kwargs):
+        '''add the deezer search results for the user's query to context'''
         context = super().get_context_data(**kwargs)
         query = self.request.GET.get('query')
         albums = search_albums(query)
@@ -103,6 +108,7 @@ class AlbumDetailView(DetailView):
     context_object_name = 'album'
 
     def get_object(self, queryset = ...):
+        '''get the album by its deezer id, caching it from the api if needed'''
         id = self.kwargs['id']
         album = get_or_cache_album(id)
         if album is None:
@@ -116,6 +122,7 @@ class ReviewCreateView(MusicLRM, CreateView):
     form_class = CreateReviewForm
 
     def form_valid(self, form):
+        '''attach the logged in user's profile and the album to the new review'''
         form.instance.profile = self.get_user_profile()
 
         id = self.kwargs.get('id')

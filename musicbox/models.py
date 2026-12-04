@@ -1,3 +1,7 @@
+# File: models.py
+# Author: Matthew Hepburn, 12/3/2026
+# Description: holds the data for musicbox such as profiles, albums, reviews, follows and top four albums
+
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
@@ -57,6 +61,7 @@ class Review(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        '''only allow one review per user per album'''
         unique_together = ('profile', 'album') # one review per user per album
 
     def __str__(self):
@@ -85,6 +90,7 @@ class Follow(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        '''a profile can only follow another profile once'''
         unique_together = ('profile', 'follower_profile')
 
     def __str__(self):
@@ -100,6 +106,7 @@ class FavoriteAlbum(models.Model):
     )
 
     class Meta:
+        '''one album per top four slot, and an album can only be in a top four once'''
         unique_together = [('profile', 'position'), ('profile', 'album')]
 
     def __str__(self):

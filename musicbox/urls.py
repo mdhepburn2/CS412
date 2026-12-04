@@ -1,3 +1,7 @@
+# File: urls.py
+# Author: Matthew Hepburn, 12/3/2026
+# Description: urls file that tells http request what views file to use for musicbox
+
 from django.urls import path
 from django.conf import settings
 from . import views

@@ -1,3 +1,7 @@
+# File: admin.py
+# Author: Matthew Hepburn, 12/3/2026
+# Description: register the musicbox models for use by admin
+
 from django.contrib import admin
 from .models import *
 

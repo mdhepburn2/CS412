@@ -1,9 +1,15 @@
+# File: forms.py
+# Author: Matthew Hepburn, 12/3/2026
+# Description: define the forms used to create reviews and profiles in musicbox
+
 from django import forms
 from .models import *
 
 class CreateReviewForm(forms.ModelForm):
-    # form to make a new review
+    '''A form to make a new review'''
+
     class Meta:
+        '''associate this form with a review from db'''
         model = Review
         fields = ['rating', 'liked', 'text']
 
