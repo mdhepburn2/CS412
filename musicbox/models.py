@@ -46,6 +46,19 @@ class Album(models.Model):
         '''return url to album'''
         return reverse('show_album', kwargs={'id': self.external_id})
 
+    def get_all_reviews(self):
+        '''return all reviews made for an album, newest first'''
+        return Review.objects.filter(album=self).order_by('-timestamp')
+
+    def get_star_avg(self):
+        '''get the average user rating on an album in stars'''
+        reviews = self.get_all_reviews()
+        if not reviews:
+            return None
+        stars = [review.rating for review in reviews]
+        return (sum(stars)/len(stars))/2
+
+
 class Review(models.Model):
     '''class for a review a user makes on an album'''
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE)

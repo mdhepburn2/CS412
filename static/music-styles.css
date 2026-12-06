@@ -328,6 +328,83 @@ input[type="submit"]:hover {
     line-height: 1.7;
 }
 
+/* average rating on the album page */
+.avg-rating {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+}
+
+.avg-rating .avg {
+    margin-right: 0.3rem;
+    color: var(--sticker);
+    font-size: 2.25rem;
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* list of every review on the album page */
+.album-reviews {
+    max-width: 760px;
+    margin-top: 3rem;
+}
+
+.album-review {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.album-review:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.reviewer-pic img,
+.reviewer-pic span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--sleeve-light);
+    color: var(--paper);
+    font-weight: 700;
+}
+
+.album-review p {
+    max-width: 65ch;
+    margin: 0 0 0.4rem;
+}
+
+.review-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.review-meta > a {
+    font-weight: 700;
+}
+
+.review-meta .rating {
+    font-size: 1rem;
+}
+
+.album-review .when,
+.album-review .when a {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.album-review .when a:hover {
+    color: var(--sticker);
+}
+
 /* ---------- profile ---------- */
 .profile {
     display: flex;

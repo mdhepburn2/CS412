@@ -13,6 +13,15 @@ class CreateReviewForm(forms.ModelForm):
         model = Review
         fields = ['rating', 'liked', 'text']
 
+class UpdateReviewForm(forms.ModelForm):
+    '''class to update a review'''
+
+    class Meta:
+        '''associate this form with a review from db'''
+        model = Review
+        fields = ['rating', 'liked', 'text']
+
+
 class CreateProfileForm(forms.ModelForm):
     '''A form to handle creating a new profile'''
 

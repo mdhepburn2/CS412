@@ -115,6 +115,17 @@ class AlbumDetailView(DetailView):
             raise Http404('Album not found')
         return album
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            profile = Profile.objects.get(user=self.request.user)
+            review = Review.objects.filter(album=context['album'],profile=profile).first()
+        else:
+            review = None
+        context['user_review'] = review
+        return context
+            
+
 class ReviewCreateView(MusicLRM, CreateView):
     '''class to create a new review'''
     template_name = 'musicbox/review_form.html'
@@ -131,6 +142,12 @@ class ReviewCreateView(MusicLRM, CreateView):
 
         response = super().form_valid(form)
         return response
+
+class ReviewUpdateView(MusicLRM, UpdateView):
+    '''class to update a review'''
+    template_name = 'musicbox/review_update.html'
+    model = Review
+    form_class = UpdateReviewForm
 
 class ReviewDetailView(DetailView):
     '''class to show a review'''

@@ -1,0 +1,16 @@
+<!--
+    File: review_update.html
+    Author: Matthew Hepburn (mhepburn@bu.edu), 12/3/2026
+    Description: Form to update a review for an album
+-->
+
+{% extends 'musicbox/base.html' %}
+
+{% block content %}
+    <form action="" method="POST" class="form-panel">
+        {% csrf_token %}
+        {{form}}
+
+        <input type="submit" value="Update">
+    </form>
+{% endblock %}

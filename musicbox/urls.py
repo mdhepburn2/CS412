@@ -14,6 +14,7 @@ urlpatterns = [
     path('album/<int:id>', AlbumDetailView.as_view(), name='show_album'),
     path('album/<int:id>/review', ReviewCreateView.as_view(), name='create_review'),
     path('review/<int:pk>', ReviewDetailView.as_view(), name='show_review'),
+    path('review/<int:pk>/update', ReviewUpdateView.as_view(), name='update_review'),
     path('profile/', UserProfileView.as_view(), name='musicbox_user_profile'),
     path('profile/<int:pk>', ProfileDetailView.as_view(), name='musicbox_profile'),
 

@@ -23,9 +23,52 @@
                 <p>Genre: {{album.genre|default:"Unknown"}}</p>
             </div>
 
+            <!-- average user rating -->
+            <p class="avg-rating">
+                {% if album.get_star_avg %}
+                    <span class="avg">{{album.get_star_avg|floatformat:1}}</span>
+                    stars average from {{album.get_all_reviews.count}} review{{album.get_all_reviews.count|pluralize}}
+                {% else %}
+                    No ratings yet
+                {% endif %}
+            </p>
+
             {% if user.is_authenticated %}
-                <a href="{% url 'create_review' album.external_id %}" class="button-link">Review this album</a>
+                {% if user_review %}
+                    <a href="{% url 'update_review' user_review.pk %}" class="button-link">Update review</a>
+                {% else %}
+                    <a href="{% url 'create_review' album.external_id %}" class="button-link">Review this album</a>
+                {% endif %}
             {% endif %}
         </div>
     </div>
+
+    <!-- every review of this album -->
+    <section class="album-reviews">
+        <h3>Reviews</h3>
+        {% for review in album.get_all_reviews %}
+            <article class="album-review">
+                <a href="{% url 'musicbox_profile' review.profile.pk %}" class="reviewer-pic">
+                    {% if review.profile.profile_image_url %}
+                        <img src="{{review.profile.profile_image_url}}" alt="Profile picture of @{{review.profile.username}}">
+                    {% else %}
+                        <span>{{review.profile.username|first|upper}}</span>
+                    {% endif %}
+                </a>
+                <div>
+                    <p class="review-meta">
+                        <a href="{% url 'musicbox_profile' review.profile.pk %}">@{{review.profile.username}}</a>
+                        <span class="rating">{{review.get_rating_display}}</span>
+                        {% if review.liked %}<span class="liked">♥</span>{% endif %}
+                    </p>
+                    {% if review.text %}
+                        <p>{{review.text}}</p>
+                    {% endif %}
+                    <p class="when"><a href="{% url 'show_review' review.pk %}">{{review.timestamp|date:"F j, Y"}}</a></p>
+                </div>
+            </article>
+        {% empty %}
+            <p>No reviews yet.</p>
+        {% endfor %}
+    </section>
 {% endblock %}
