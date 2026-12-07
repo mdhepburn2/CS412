@@ -28,6 +28,11 @@ class Profile(models.Model):
         '''get this profiles top 4 albums'''
         return FavoriteAlbum.objects.filter(profile=self).order_by('-position')
 
+    def get_following(self):
+        '''get all others this profile follows'''
+        follow = Follow.objects.filter(follower_profile=self)
+        return [f.profile for f in follow]
+
 class Album(models.Model):
     '''class to store a album result from the api'''
     external_id = models.IntegerField(unique=True) #id from api album

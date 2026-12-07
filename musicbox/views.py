@@ -11,6 +11,9 @@ from django.urls import reverse
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
+from datetime import timedelta
+from django.utils import timezone
+from django.db.models import Count, Q
 
 import json
 from urllib.parse import urlencode
@@ -208,3 +211,27 @@ class UserProfileView(MusicLRM, ProfileDetailView):
         if profile is None:
             raise Http404('No MusicBox profile for this account')
         return profile
+
+class HomeView(TemplateView):
+    '''view for the home page'''
+    template_name = 'musicbox/home.html'
+    def get_context_data(self, **kwargs):
+        '''add popular albums to context'''
+        context = super().get_context_data(**kwargs)
+
+        month_ago = timezone.now() - timedelta(days=30)
+        context['trending'] = (
+            Album.objects
+            .annotate(recent_reviews=Count('review', filter=Q(review__timestamp__gte=month_ago)))
+            .filter(recent_reviews__gt=0)
+            .order_by('-recent_reviews', '-timestamp')[:5]
+        )
+
+        if self.request.user.is_authenticated:
+            context['friends_activity'] = (
+                Review.objects                           
+                .filter(profile__in=self.request.user.musicbox_profile.get_following())
+                .order_by('-timestamp')[:5]
+            )
+
+        return context

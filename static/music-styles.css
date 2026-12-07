@@ -134,8 +134,14 @@ main {
 }
 
 /* ---------- forms ---------- */
+/* center a heading that sits right above a form (login, register) */
+h2:has(+ .form-panel) {
+    text-align: center;
+}
+
 .form-panel {
     max-width: 520px;
+    margin: 0 auto; /* auto left/right margins center it */
     padding: 2rem;
     background: var(--sleeve-light);
     border: 1px solid var(--line);
@@ -230,7 +236,7 @@ input[type="submit"]:hover {
     display: flex;
     gap: 0.75rem;
     max-width: 640px;
-    margin-bottom: 2.5rem;
+    margin: 0 auto 2.5rem; /* auto left/right margins center it */
 }
 
 .search-form input[type="text"] {
@@ -264,6 +270,17 @@ input[type="submit"]:hover {
     color: var(--muted);
     font-size: 0.9rem;
     font-weight: 400;
+}
+
+/* who reviewed it and their rating, under a friend's review on the home page */
+.album-grid .friend-review {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.album-grid .friend-review .rating {
+    font-size: 0.9rem;
 }
 
 /* ---------- album + review detail pages ---------- */

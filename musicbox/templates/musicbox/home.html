@@ -1,0 +1,35 @@
+{% extends 'musicbox/base.html' %}
+
+{% block content %}
+    <div class='trending'>
+        <h2>Trending this month</h2>
+        <div class="album-grid">
+            {% for album in trending %}
+                <a href="{% url 'show_album' album.external_id %}">
+                    <img src="{{album.cover_url}}" alt="Cover of {{album.title}}">
+                    <p>{{album.title}} <span class="artist">{{album.artist_name}}</span></p>
+                </a>
+            {% empty %}
+                <p>No reviews this month yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% if user.is_authenticated %}
+        <h2>New from friends</h2>
+        <div class='album-grid'>
+            {% for review in friends_activity %}
+                <a href="{% url 'show_review' review.pk %}">
+                    <img src="{{review.album.cover_url}}" alt="Cover of {{review.album.title}}">
+                    <p>{{review.album.title}} <span class="artist">{{review.album.artist_name}}</span></p>
+                    <p class="friend-review">
+                        @{{review.profile.username}}
+                        <span class="rating">{{review.get_rating_display}}</span>
+                        {% if review.liked %}<span class="liked">♥</span>{% endif %}
+                    </p>
+                </a>
+            {% empty %}
+                <p>No recent reviews from people you follow.</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

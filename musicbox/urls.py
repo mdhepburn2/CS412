@@ -10,6 +10,7 @@ from .views import *
 from django.contrib.auth import views as auth_views
 
 urlpatterns = [
+    path('', HomeView.as_view(), name='musicbox_home'),
     path('search/', SearchView.as_view(), name='musicbox_search'),
     path('album/<int:id>', AlbumDetailView.as_view(), name='show_album'),
     path('album/<int:id>/review', ReviewCreateView.as_view(), name='create_review'),
@@ -20,6 +21,6 @@ urlpatterns = [
 
     # auth urls (prefixed so they don't clash with mini_insta's login/logout)
     path('login/', auth_views.LoginView.as_view(template_name='musicbox/login.html'), name='musicbox_login'),
-    path('logout/', auth_views.LogoutView.as_view(next_page='musicbox_search'), name='musicbox_logout'),
+    path('logout/', auth_views.LogoutView.as_view(next_page='musicbox_home'), name='musicbox_logout'),
     path('create_profile/', CreateProfileView.as_view(), name='musicbox_create_profile'),
 ]
