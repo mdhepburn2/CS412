@@ -8,15 +8,44 @@
 
 {% block content %}
     <form action="" class="search-form">
-        <input type="text" name="query" placeholder="Search for an album or artist" aria-label="Search for an album or artist">
+        <!-- dropdown picks what to search, keeps the last choice selected -->
+        <select name="type" aria-label="What to search for">
+            <option value="albums" {% if search_type != 'users' %}selected{% endif %}>Albums</option>
+            <option value="users" {% if search_type == 'users' %}selected{% endif %}>Users</option>
+        </select>
+        <input type="text" name="query" value="{{query}}" placeholder="Search albums, artists or users" aria-label="Search terms">
         <input type="submit" value="Search">
     </form>
-    <div class="album-grid">
-        {% for album in albums %}
-            <a href="{% url 'show_album' album.id %}">
-                <img src="{{album.cover_medium}}" alt="Cover of {{album.title}}">
-                <p>{{album.title}} <span class="artist">{{album.artist.name}}</span></p>
-            </a>
-        {% endfor %}
-    </div>
+
+    {% if search_type == 'users' %}
+        <!-- matching musicbox profiles -->
+        <div class="user-results">
+            {% for profile in profiles %}
+                <a href="{% url 'musicbox_profile' profile.pk %}" class="user-result">
+                    <span class="reviewer-pic">
+                        {% if profile.profile_image_url %}
+                            <img src="{{profile.profile_image_url}}" alt="Profile picture of @{{profile.username}}">
+                        {% else %}
+                            <span>{{profile.username|first|upper}}</span>
+                        {% endif %}
+                    </span>
+                    @{{profile.username}}
+                </a>
+            {% empty %}
+                {% if query %}<p>No users found for "{{query}}".</p>{% endif %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- album results from deezer -->
+        <div class="album-grid">
+            {% for album in albums %}
+                <a href="{% url 'show_album' album.id %}">
+                    <img src="{{album.cover_medium}}" alt="Cover of {{album.title}}">
+                    <p>{{album.title}} <span class="artist">{{album.artist.name}}</span></p>
+                </a>
+            {% empty %}
+                {% if query %}<p>No albums found for "{{query}}".</p>{% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
 {% endblock %}

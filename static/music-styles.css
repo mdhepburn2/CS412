@@ -244,6 +244,33 @@ input[type="submit"]:hover {
     font-size: 1.1rem;
 }
 
+/* albums/users dropdown, only as wide as its text */
+.search-form select {
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* list of matching profiles when searching users */
+.user-results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.user-result {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-weight: 600;
+}
+
+.user-result:hover {
+    color: var(--sticker);
+}
+
 /* grid of square album covers */
 .album-grid {
     display: grid;

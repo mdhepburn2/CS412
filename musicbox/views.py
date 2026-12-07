@@ -97,11 +97,21 @@ class SearchView(TemplateView):
     template_name='musicbox/search.html'
 
     def get_context_data(self, **kwargs):
-        '''add the deezer search results for the user's query to context'''
+        '''add album results from deezer or matching profiles from the db, based on the dropdown'''
         context = super().get_context_data(**kwargs)
-        query = self.request.GET.get('query')
-        albums = search_albums(query)
-        context['albums'] = albums
+        query = self.request.GET.get('query', '').strip()
+        search_type = self.request.GET.get('type', 'albums')
+
+        context['query'] = query
+        context['search_type'] = search_type
+
+        if search_type == 'users':
+            # profiles live in our own db, icontains is a case-insensitive "contains"
+            if query:
+                context['profiles'] = Profile.objects.filter(username__icontains=query).order_by('username')[:20]
+        else:
+            context['albums'] = search_albums(query)
+
         return context
 
 class AlbumDetailView(DetailView):
