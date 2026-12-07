@@ -26,8 +26,12 @@
             <!-- average user rating -->
             <p class="avg-rating">
                 {% if album.get_star_avg %}
-                    <span class="avg">{{album.get_star_avg|floatformat:1}}</span>
-                    stars average from {{album.get_all_reviews.count}} review{{album.get_all_reviews.count|pluralize}}
+                    <!-- grey stars with yellow stars on top, cut to the average's width (ex: 3.5 / 5 = 70%) -->
+                    <span class="stars" role="img" aria-label="{{album.get_star_avg|floatformat:1}} out of 5 stars">
+                        <span class="stars-empty">★★★★★</span>
+                        <span class="stars-full" style="width: {% widthratio album.get_star_avg 5 100 %}%">★★★★★</span>
+                    </span>
+                    {{album.get_star_avg|floatformat:1}} average from {{album.get_all_reviews.count}} review{{album.get_all_reviews.count|pluralize}}
                 {% else %}
                     No ratings yet
                 {% endif %}

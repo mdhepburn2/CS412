@@ -334,13 +334,28 @@ input[type="submit"]:hover {
     color: var(--muted);
 }
 
-.avg-rating .avg {
-    margin-right: 0.3rem;
-    color: var(--sticker);
-    font-size: 2.25rem;
-    font-stretch: 125%;
-    font-weight: 800;
+/* star icons: grey stars underneath, yellow stars on top cut to the average */
+.stars {
+    position: relative;
+    display: block;
+    width: max-content;
+    margin-bottom: 0.4rem;
+    font-size: 2rem;
     line-height: 1;
+    letter-spacing: 0.1em;
+}
+
+.stars-empty {
+    color: var(--line);
+}
+
+.stars-full {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--sticker);
 }
 
 /* list of every review on the album page */
