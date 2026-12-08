@@ -32,6 +32,11 @@ class Profile(models.Model):
         '''get this profiles top 4 albums'''
         return FavoriteAlbum.objects.filter(profile=self).order_by('position')
 
+    def get_top_four_slots(self):
+        '''get all four top four slots in order, with None for any empty slot'''
+        favorites = {f.position: f.album for f in self.get_top_four()}
+        return [favorites.get(position) for position in range(1, 5)]
+
     def get_following(self):
         '''get all others this profile follows'''
         follow = Follow.objects.filter(follower_profile=self)

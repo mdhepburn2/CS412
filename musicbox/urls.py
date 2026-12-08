@@ -12,10 +12,9 @@ from django.contrib.auth import views as auth_views
 urlpatterns = [
     path('', HomeView.as_view(), name='musicbox_home'),
     path('search/', SearchView.as_view(), name='musicbox_search'),
+    path('search/albums.json', AlbumSearchJSONView.as_view(), name='album_search_json'),
     path('album/<int:id>', AlbumDetailView.as_view(), name='show_album'),
     path('album/<int:id>/review', ReviewCreateView.as_view(), name='create_review'),
-    path('album/<int:id>/favorite', AddFavoriteView.as_view(), name='add_favorite'),
-    path('album/<int:id>/unfavorite', RemoveFavoriteView.as_view(), name='remove_favorite'),
     path('review/<int:pk>', ReviewDetailView.as_view(), name='show_review'),
     path('review/<int:pk>/update', ReviewUpdateView.as_view(), name='update_review'),
     path('review/<int:pk>/delete', ReviewDeleteView.as_view(), name='delete_review'),

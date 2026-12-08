@@ -47,7 +47,11 @@
                 <p>{{favorite.album.title}}</p>
             </a>
         {% empty %}
-            <p>No top four albums yet.</p>
+            {% if profile.user == request.user %}
+                <p class="top-four-empty"><a href="{% url 'musicbox_update_profile' %}">Pick your top four</a></p>
+            {% else %}
+                <p>No top four albums yet.</p>
+            {% endif %}
         {% endfor %}
     </div>
 

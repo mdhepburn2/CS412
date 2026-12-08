@@ -1,10 +1,12 @@
 <!--
     File: update_profile_form.html
     Author: Matthew Hepburn (mhepburn@bu.edu), 12/8/2026
-    Description: Form to update the logged in user's musicbox profile
+    Description: Form to update the logged in user's musicbox profile, including
+    picking and rearranging their top four albums
 -->
 
 {% extends 'musicbox/base.html' %}
+{% load static %}
 
 {% block content %}
     <h2>Update @{{profile.username}}</h2>
@@ -15,7 +17,40 @@
             {{form.as_table}}
         </table>
 
+        <!-- top four: each slot posts a deezer album id (blank if empty), in slot order.
+             top-four-editor.js draws the covers, the album search and drag to rearrange. -->
+        <fieldset class="top-four-editor">
+            <legend>Top Four</legend>
+            <p class="top-four-hint">Drag to rearrange. Click an empty slot to add an album.</p>
+            <ol class="top-four-slots" data-search-url="{% url 'album_search_json' %}">
+                {% for album in top_four_slots %}
+                    <li class="slot"
+                        {% if album %}
+                            data-id="{{album.external_id}}"
+                            data-title="{{album.title}}"
+                            data-artist="{{album.artist_name}}"
+                            data-cover="{{album.cover_url}}"
+                        {% endif %}>
+                        <input type="hidden" name="top_four" value="{{album.external_id|default:''}}">
+                    </li>
+                {% endfor %}
+            </ol>
+        </fieldset>
+
         <input type="submit" value="Update">
         <a href="{% url 'musicbox_profile' profile.pk %}">Cancel</a>
     </form>
+
+    <!-- album search popup, outside the form so pressing enter while searching doesn't save the profile -->
+    <dialog class="album-picker" aria-labelledby="album-picker-title">
+        <div class="album-picker-head">
+            <h3 id="album-picker-title">Pick an album</h3>
+            <button type="button" class="album-picker-close" aria-label="Close">×</button>
+        </div>
+        <input type="search" class="album-picker-input" placeholder="Search for an album or artist" autocomplete="off" aria-label="Search for an album">
+        <p class="album-picker-status" role="status"></p>
+        <ul class="album-picker-results"></ul>
+    </dialog>
+
+    <script src="{% static 'top-four-editor.js' %}"></script>
 {% endblock %}

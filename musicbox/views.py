@@ -6,7 +6,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import *
 from .models import *
 from .forms import *
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.urls import reverse
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import UserCreationForm
@@ -114,6 +114,23 @@ class SearchView(TemplateView):
 
         return context
 
+class AlbumSearchJSONView(View):
+    '''returns deezer album search results as json, for the top four album picker'''
+
+    def get(self, request, *args, **kwargs):
+        '''search deezer for ?q= and send back just what the picker needs to show'''
+        results = search_albums(request.GET.get('q', ''))
+        albums = [
+            {
+                'id': album['id'],
+                'title': album.get('title', ''),
+                'artist': album.get('artist', {}).get('name', ''),
+                'cover': album.get('cover_medium', ''),
+            }
+            for album in results[:12]
+        ]
+        return JsonResponse({'albums': albums})
+
 class AlbumDetailView(DetailView):
     '''view to see a detailed album. checks db first and adds it if not there'''
     model = Album
@@ -133,11 +150,6 @@ class AlbumDetailView(DetailView):
         if self.request.user.is_authenticated:
             profile = Profile.objects.get(user=self.request.user)
             review = Review.objects.filter(album=context['album'],profile=profile).first()
-
-            # what's in each of the user's top four slots, for the dropdown
-            favorites = {f.position: f.album for f in profile.get_top_four()}
-            context['top_four_slots'] = [{'position': p, 'album': favorites.get(p)} for p in range(1, 5)]
-            context['in_top_four'] = context['album'] in favorites.values()
         else:
             review = None
         context['user_review'] = review
@@ -256,11 +268,51 @@ class UpdateProfileView(MusicLRM, UpdateView):
         '''add profile being updated to context'''
         context = super().get_context_data(**kwargs)
         context['profile'] = self.get_user_profile()
+        context['top_four_slots'] = context['profile'].get_top_four_slots()
         return context
 
     def get_object(self, queryset = ...):
         '''get the signed in user profile as the object'''
         return self.get_user_profile()
+
+    def form_valid(self, form):
+        '''save the profile, then save the top four picked on the page'''
+        response = super().form_valid(form)
+        self.save_top_four(self.object)
+        return response
+
+    def save_top_four(self, profile):
+        '''
+        the page posts four "top_four" values in slot order, each a deezer album id
+        or blank for an empty slot. dragging slots around on the page reorders them.
+        '''
+        if 'top_four' not in self.request.POST:
+            return # the top four wasn't on the form, leave it alone
+
+        ids = self.request.POST.getlist('top_four')[:4]
+        ids += [''] * (4 - len(ids)) # treat any missing slot as empty
+        used = set()
+
+        for position, raw_id in enumerate(ids, start=1):
+            try:
+                id = int(raw_id)
+            except ValueError:
+                id = None
+
+            # empty slot, or the same album a second time: clear the slot
+            if id is None or id in used:
+                FavoriteAlbum.objects.filter(profile=profile, position=position).delete()
+                continue
+
+            album = get_or_cache_album(id)
+            if album is None:
+                continue # deezer couldn't be reached, keep whatever was in the slot
+
+            used.add(id)
+            FavoriteAlbum.objects.update_or_create(
+                profile=profile, position=position,
+                defaults={'album': album},
+            )
 
 class NewFollowView(MusicLRM, TemplateView):
     '''view to follow a profile, then go back to that profile'''
@@ -299,46 +351,6 @@ class DeleteFollowView(MusicLRM, TemplateView):
 
         # redirect to same page so the url stays consistent
         return redirect('musicbox_profile', pk=pk)
-
-class AddFavoriteView(MusicLRM, View):
-    '''view to put an album in one of the logged in user's top four slots'''
-
-    def post(self, request, *args, **kwargs):
-        '''place the album in the chosen slot, replacing whatever was there'''
-        album = get_or_cache_album(self.kwargs.get('id'))
-        if album is None:
-            raise Http404('Album not found')
-
-        profile = self.get_user_profile()
-
-        # only accept slots 1-4
-        try:
-            position = int(request.POST.get('position'))
-        except (TypeError, ValueError):
-            return redirect('show_album', id=album.external_id)
-        if position not in range(1, 5):
-            return redirect('show_album', id=album.external_id)
-
-        # fill the slot, or swap out the album that was there (position is unique per profile)
-        FavoriteAlbum.objects.update_or_create(
-            profile=profile, position=position,
-            defaults={'album': album},
-        )
-
-        return redirect('musicbox_user_profile')
-
-class RemoveFavoriteView(MusicLRM, View):
-    '''view to take an album out of the logged in user's top four'''
-
-    def post(self, request, *args, **kwargs):
-        '''remove the album from the top four and go back to the album'''
-        id = self.kwargs.get('id')
-        profile = self.get_user_profile()
-
-        # filter().delete() does nothing if it wasn't in the top four
-        FavoriteAlbum.objects.filter(profile=profile, album__external_id=id).delete()
-
-        return redirect('show_album', id=id)
 
 class HomeView(TemplateView):
     '''view for the home page'''
