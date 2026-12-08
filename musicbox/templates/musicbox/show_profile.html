@@ -18,6 +18,16 @@
                 <p>{{profile.bio}}</p>
             {% endif %}
             <p>Joined {{profile.join_date|date:"F j, Y"}}</p>
+            <p>{{profile.get_followers|length}} follower{{profile.get_followers|length|pluralize}} · {{profile.get_following|length}} following</p>
+
+            <!-- follow and unfollow buttons, not shown on your own profile -->
+            {% if request.user.is_authenticated and profile.user != request.user %}
+                {% if request.user.musicbox_profile in profile.get_followers %}
+                    <a href="{% url 'musicbox_unfollow' profile.pk %}" class="button-link unfollow">Unfollow</a>
+                {% else %}
+                    <a href="{% url 'musicbox_follow' profile.pk %}" class="button-link">Follow</a>
+                {% endif %}
+            {% endif %}
         </div>
     </div>
 

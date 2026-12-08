@@ -355,6 +355,18 @@ input[type="submit"]:hover {
     filter: brightness(1.08);
 }
 
+/* unfollow is an outline so it reads as the "undo" action */
+.button-link.unfollow {
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid var(--line);
+}
+
+.button-link.unfollow:hover {
+    color: var(--sticker);
+    border-color: var(--sticker);
+}
+
 .rating {
     color: var(--sticker);
     font-weight: 700;

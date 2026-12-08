@@ -33,6 +33,11 @@ class Profile(models.Model):
         follow = Follow.objects.filter(follower_profile=self)
         return [f.profile for f in follow]
 
+    def get_followers(self):
+        '''get all others that follow this profile'''
+        follow = Follow.objects.filter(profile=self)
+        return [f.follower_profile for f in follow]
+
 class Album(models.Model):
     '''class to store a album result from the api'''
     external_id = models.IntegerField(unique=True) #id from api album

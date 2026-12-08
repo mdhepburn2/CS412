@@ -2,7 +2,7 @@
 # Author: Matthew Hepburn, 12/3/2026
 # Description: views file that renders pages for musicbox and looks up albums from the deezer api
 
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import *
 from .models import *
 from .forms import *
@@ -221,6 +221,44 @@ class UserProfileView(MusicLRM, ProfileDetailView):
         if profile is None:
             raise Http404('No MusicBox profile for this account')
         return profile
+
+class NewFollowView(MusicLRM, TemplateView):
+    '''view to follow a profile, then go back to that profile'''
+
+    def dispatch(self, request, *args, **kwargs):
+        '''make the new follow and redirect to the same profile'''
+        # LoginRequiredMixin's check normally runs in dispatch, so do it first
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+
+        pk = self.kwargs.get('pk')
+        profile = get_object_or_404(Profile, pk=pk)
+        follower_profile = self.get_user_profile()
+
+        # can't follow yourself, and get_or_create skips duplicates (follow is unique_together)
+        if profile != follower_profile:
+            Follow.objects.get_or_create(profile=profile, follower_profile=follower_profile)
+
+        # redirect to same page so the url stays consistent
+        return redirect('musicbox_profile', pk=pk)
+
+class DeleteFollowView(MusicLRM, TemplateView):
+    '''view to unfollow a profile, then go back to that profile'''
+
+    def dispatch(self, request, *args, **kwargs):
+        '''remove the follow and redirect to the same profile'''
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+
+        pk = self.kwargs.get('pk')
+        profile = get_object_or_404(Profile, pk=pk)
+        follower_profile = self.get_user_profile()
+
+        # filter().delete() does nothing if they weren't following
+        Follow.objects.filter(profile=profile, follower_profile=follower_profile).delete()
+
+        # redirect to same page so the url stays consistent
+        return redirect('musicbox_profile', pk=pk)
 
 class HomeView(TemplateView):
     '''view for the home page'''
