@@ -1,0 +1,192 @@
+<!--
+    File: profile_stats.html
+    Author: Matthew Hepburn (mhepburn@bu.edu), 12/8/2026
+    Description: Shows a profile's review stats (ratings, genres, artists) and
+    lets you filter and sort their reviews
+-->
+
+{% extends 'musicbox/base.html' %}
+
+{% block content %}
+    <!-- whose stats these are -->
+    <div class="profile">
+        {% if profile.profile_image_url %}
+            <img src="{{profile.profile_image_url}}" alt="Profile picture of @{{profile.username}}">
+        {% endif %}
+        <div>
+            <h2>@{{profile.username}}'s stats</h2>
+            <p><a href="{% url 'musicbox_profile' profile.pk %}">&larr; Back to profile</a></p>
+        </div>
+    </div>
+
+    {% if total %}
+        <!-- headline numbers -->
+        <dl class="stat-tiles">
+            <div>
+                <dt>Reviews</dt>
+                <dd>{{total}}</dd>
+            </div>
+            <div>
+                <dt>Average rating</dt>
+                <dd>{{avg_stars|floatformat:1}} <span class="rating">★</span></dd>
+            </div>
+            <div>
+                <dt>Liked</dt>
+                <dd>{{liked_count}} <span class="stat-note">{% widthratio liked_count total 100 %}%</span></dd>
+            </div>
+            <div>
+                <dt>Genres</dt>
+                <dd>{{genres|length}}</dd>
+            </div>
+        </dl>
+
+        <!-- clicking a bar or a name filters the reviews below (see the script at the bottom) -->
+        <div class="stat-charts">
+            <!-- how many reviews at each rating, tallest bar = most common rating -->
+            <section>
+                <h3>Ratings</h3>
+                <div class="rating-bars">
+                    {% for value, label, count in rating_counts %}
+                        <a href="?rating={{value}}#reviews" data-filter="rating" data-value="{{value}}"
+                           class="rating-bar{% if request.GET.rating == value %} is-active{% endif %}"
+                           title="{{count}} review{{count|pluralize}} at {{label}}">
+                            <span class="bar-count">{{count|default:""}}</span>
+                            <span class="bar" style="height: {% widthratio count most_at_one_rating 100 %}%"></span>
+                        </a>
+                    {% endfor %}
+                </div>
+                <div class="rating-bar-axis" aria-hidden="true">
+                    <span>½</span>
+                    <span>★★★★★</span>
+                </div>
+            </section>
+
+            <!-- most reviewed genres, bar width = share of all reviews -->
+            <section>
+                <h3>Genres</h3>
+                <ul class="breakdown">
+                    {% for genre, count in genre_counts|dictsortreversed:1|slice:":8" %}
+                        <li>
+                            <a href="?genre={{genre|urlencode}}#reviews" data-filter="genre" data-value="{{genre}}"
+                               class="{% if request.GET.genre == genre %}is-active{% endif %}">
+                                <span class="breakdown-name">{{genre}}</span>
+                                <span class="breakdown-meta">{{count}}</span>
+                                <span class="breakdown-bar" style="width: {% widthratio count total 100 %}%"></span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <!-- most reviewed artists -->
+            <section>
+                <h3>Artists</h3>
+                <ul class="breakdown">
+                    {% for artist, count in artist_counts|dictsortreversed:1|slice:":5" %}
+                        <li>
+                            <a href="?artist={{artist|urlencode}}#reviews" data-filter="artist" data-value="{{artist}}"
+                               class="{% if request.GET.artist == artist %}is-active{% endif %}">
+                                <span class="breakdown-name">{{artist}}</span>
+                                <span class="breakdown-meta">{{count}}</span>
+                                <span class="breakdown-bar" style="width: {% widthratio count total 100 %}%"></span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+
+        <!-- filter + sort the reviews -->
+        <h3 id="reviews">Reviews</h3>
+        <form action="#reviews" class="filter-form">
+            <label for="rating" class="visually-hidden">Rating</label>
+            <select name="rating" id="rating">
+                <option value="">Any rating</option>
+                {% for value, label in ratings %}
+                    <option value="{{value}}" {% if request.GET.rating == value %} selected {% endif %}>{{label}}</option>
+                {% endfor %}
+            </select>
+
+            <label for="genre" class="visually-hidden">Genre</label>
+            <select name="genre" id="genre">
+                <option value="">Any genre</option>
+                {% for genre in genres %}
+                    <option value="{{genre}}" {% if request.GET.genre == genre %} selected {% endif %}>{{genre}}</option>
+                {% endfor %}
+            </select>
+
+            <label for="artist" class="visually-hidden">Artist</label>
+            <select name="artist" id="artist">
+                <option value="">Any artist</option>
+                {% for artist in artists %}
+                    <option value="{{artist}}" {% if request.GET.artist == artist %} selected {% endif %}>{{artist}}</option>
+                {% endfor %}
+            </select>
+
+            <label for="sort" class="visually-hidden">Sort by</label>
+            <select name="sort" id="sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest" {% if request.GET.sort == 'oldest' %} selected {% endif %}>Oldest first</option>
+                <option value="highest" {% if request.GET.sort == 'highest' %} selected {% endif %}>Highest rated</option>
+                <option value="lowest" {% if request.GET.sort == 'lowest' %} selected {% endif %}>Lowest rated</option>
+            </select>
+
+            <label class="liked-filter">
+                <input type="checkbox" name="liked" {% if request.GET.liked %} checked {% endif %}>
+                <span class="liked">♥</span> Liked
+            </label>
+
+            <input type="submit" value="Filter">
+        </form>
+
+        <div class="filter-summary">
+            <p>Showing {{reviews|length}} of {{total}} review{{total|pluralize}}</p>
+            {% if request.GET %}
+                <a href="{% url 'musicbox_profile_stats' profile.pk %}#reviews" class="clear-filters">Clear filters</a>
+            {% endif %}
+        </div>
+
+        <div class="reviews">
+            {% for review in reviews %}
+                <div class="review">
+                    <a href="{% url 'show_review' review.pk %}">
+                        {% if review.album.cover_url %}
+                            <img src="{{review.album.cover_url}}" alt="Cover of {{review.album.title}}">
+                        {% endif %}
+                        <h4>{{review.album.title}}</h4>
+                    </a>
+                    <p>By {{review.album.artist_name}}{% if review.album.genre %} · {{review.album.genre}}{% endif %}</p>
+                    <p class="rating">{{review.get_rating_display}}{% if review.liked %} <span class="liked">♥</span>{% endif %}</p>
+                    {% if review.text %}
+                        <p>{{review.text}}</p>
+                    {% endif %}
+                    <p class="when">{{review.timestamp|date:"F j, Y"}}</p>
+                </div>
+            {% empty %}
+                <p>No reviews match these filters.</p>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No reviews yet, so there aren't any stats to show.</p>
+    {% endif %}
+
+    <script>
+        const filterForm = document.querySelector('.filter-form');
+
+        if (filterForm) {
+            // changing a dropdown or the checkbox updates the list right away
+            filterForm.addEventListener('change', () => filterForm.submit());
+
+            // clicking a chart bar or a genre/artist picks it in the dropdown, keeping the other filters.
+            // clicking the one that's already picked turns it off
+            document.querySelectorAll('[data-filter]').forEach(link => {
+                link.addEventListener('click', event => {
+                    event.preventDefault();
+                    const select = filterForm.elements[link.dataset.filter];
+                    select.value = select.value === link.dataset.value ? '' : link.dataset.value;
+                    filterForm.submit();
+                });
+            });
+        }
+    </script>
+{% endblock %}

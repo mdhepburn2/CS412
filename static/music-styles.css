@@ -950,6 +950,214 @@ input[type="submit"]:hover {
     font-size: 0.85rem;
 }
 
+/* ---------- profile stats page ---------- */
+.stats-link {
+    color: var(--sticker);
+}
+
+/* hides a label visually but keeps it for screen readers */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* the four headline numbers */
+.stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2rem 0 0;
+}
+
+.stat-tiles > div {
+    padding: 1rem 1.25rem;
+    background: var(--sleeve-light);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.stat-tiles dt {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.stat-tiles dd {
+    margin: 0;
+    font-size: 2rem;
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.stat-tiles .rating {
+    font-size: 1.5rem;
+}
+
+.stat-note {
+    color: var(--muted);
+    font-size: 1rem;
+    font-stretch: 100%;
+    font-weight: 500;
+}
+
+/* ratings chart + genre and artist lists side by side */
+.stat-charts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+}
+
+/* one bar per half star rating */
+.rating-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 140px;
+    border-bottom: 1px solid var(--line);
+}
+
+.rating-bar {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    height: 100%;
+}
+
+.bar-count {
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.rating-bar .bar {
+    display: block;
+    width: 100%;
+    min-height: 2px; /* a sliver so empty ratings still show where they'd be */
+    background: var(--line);
+    border-radius: 2px 2px 0 0;
+}
+
+.rating-bar:hover .bar,
+.rating-bar.is-active .bar {
+    background: var(--sticker);
+}
+
+.rating-bar.is-active .bar-count {
+    color: var(--sticker);
+}
+
+.rating-bar-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.3rem;
+    color: var(--sticker);
+    font-size: 0.8rem;
+}
+
+/* genre / artist list with a thin bar under each name */
+.breakdown {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.breakdown a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    padding: 0.35rem 0;
+}
+
+.breakdown-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 600;
+}
+
+.breakdown-meta {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.breakdown-bar {
+    grid-column: 1 / -1;
+    height: 4px;
+    margin-top: 0.25rem;
+    background: var(--line);
+    border-radius: 2px;
+}
+
+.breakdown a:hover .breakdown-bar,
+.breakdown a.is-active .breakdown-bar {
+    background: var(--sticker);
+}
+
+.breakdown a.is-active .breakdown-name {
+    color: var(--sticker);
+}
+
+/* row of dropdowns above the review list */
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+}
+
+.filter-form label {
+    margin: 0;
+}
+
+.filter-form select {
+    width: auto;
+    max-width: 14rem;
+    margin: 0;
+    padding: 0.5rem 0.7rem;
+    cursor: pointer;
+}
+
+/* "liked only" checkbox, sits in line with the dropdowns */
+.filter-form .liked-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.filter-form .liked-filter input {
+    margin: 0;
+}
+
+.filter-form input[type="submit"] {
+    padding: 0.5rem 1.1rem;
+}
+
+.filter-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    color: var(--muted);
+}
+
+.filter-summary p {
+    margin: 0;
+}
+
+.clear-filters {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-decoration: underline;
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 700px) {
     h2 { font-size: 1.75rem; }
@@ -974,5 +1182,13 @@ input[type="submit"]:hover {
 
     .search-form {
         flex-direction: column;
+    }
+
+    .stat-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-charts {
+        grid-template-columns: 1fr;
     }
 }

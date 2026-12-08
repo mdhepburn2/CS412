@@ -375,3 +375,93 @@ class HomeView(TemplateView):
             )
 
         return context
+
+class ProfileStatsView(ListView):
+    '''view to see a profile's stats and filter through their reviews'''
+    model = Review
+    template_name = 'musicbox/profile_stats.html'
+    context_object_name = 'reviews'
+
+    def get_queryset(self):
+        '''get this profile's reviews, limited by the filter form'''
+        reviews = Review.objects.filter(profile__pk=self.kwargs['pk'])
+
+        if 'rating' in self.request.GET:
+            rating = self.request.GET.get('rating')
+            if rating:
+                reviews = reviews.filter(rating=int(rating))
+
+        if 'liked' in self.request.GET:
+            reviews = reviews.filter(liked=True)
+
+        if 'genre' in self.request.GET:
+            genre = self.request.GET.get('genre')
+            if genre:
+                reviews = reviews.filter(album__genre=genre)
+
+        if 'artist' in self.request.GET:
+            artist = self.request.GET.get('artist')
+            if artist:
+                reviews = reviews.filter(album__artist_name=artist)
+
+        sort = self.request.GET.get('sort')
+        if sort == 'oldest':
+            reviews = reviews.order_by('timestamp')
+        elif sort == 'highest':
+            reviews = reviews.order_by('-rating', '-timestamp')
+        elif sort == 'lowest':
+            reviews = reviews.order_by('rating', '-timestamp')
+        else:
+            reviews = reviews.order_by('-timestamp')
+
+        return reviews
+
+    def get_context_data(self, **kwargs):
+        '''add the profile, its overall stats and the filter dropdown options to context'''
+        context = super().get_context_data(**kwargs)
+        profile = get_object_or_404(Profile, pk=self.kwargs['pk'])
+        all_reviews = profile.get_all_reviews()
+
+        context['profile'] = profile
+        context['total'] = all_reviews.count()
+        context['liked_count'] = all_reviews.filter(liked=True).count()
+
+        # average rating in stars, same as album.get_star_avg
+        stars = [review.rating for review in all_reviews]
+        if stars:
+            context['avg_stars'] = (sum(stars) / len(stars)) / 2
+
+        # value sent in the url, and how it shows on the page
+        ratings = [('1', '½'), ('2', '★'), ('3', '★½'), ('4', '★★'), ('5', '★★½'),
+                   ('6', '★★★'), ('7', '★★★½'), ('8', '★★★★'), ('9', '★★★★½'), ('10', '★★★★★')]
+        context['ratings'] = ratings
+
+        # how many reviews at each rating, for the bar chart
+        rating_counts = []
+        most = 0
+        for value, label in ratings:
+            count = all_reviews.filter(rating=value).count()
+            rating_counts.append((value, label, count))
+            if count > most:
+                most = count
+        context['rating_counts'] = rating_counts
+        context['most_at_one_rating'] = most
+
+        # every genre and artist this profile has reviewed
+        genres = []
+        artists = []
+        for review in all_reviews:
+            if review.album.genre and review.album.genre not in genres:
+                genres.append(review.album.genre)
+            if review.album.artist_name not in artists:
+                artists.append(review.album.artist_name)
+        genres.sort()
+        artists.sort()
+        context['genres'] = genres
+        context['artists'] = artists
+
+        # how many reviews for each genre and artist
+        context['genre_counts'] = [(genre, all_reviews.filter(album__genre=genre).count()) for genre in genres]
+        context['artist_counts'] = [(artist, all_reviews.filter(album__artist_name=artist).count()) for artist in artists]
+
+        return context

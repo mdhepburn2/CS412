@@ -19,6 +19,7 @@
             {% endif %}
             <p>Joined {{profile.join_date|date:"F j, Y"}}</p>
             <p>{{profile.get_followers|length}} follower{{profile.get_followers|length|pluralize}} · {{profile.get_following|length}} following</p>
+            <p><a href="{% url 'musicbox_profile_stats' profile.pk %}" class="stats-link">View stats &rarr;</a></p>
 
             <!-- follow and unfollow buttons, not shown on your own profile -->
             {% if request.user.is_authenticated and profile.user != request.user %}
@@ -58,7 +59,7 @@
     <!-- all reviews by this user -->
     <h3>Recent Reviews</h3>
     <div class="reviews">
-        {% for review in profile.get_all_reviews %}
+        {% for review in profile.get_all_reviews|slice:":5" %}
             <div class="review">
                 <a href="{% url 'show_review' review.pk %}">
                     {% if review.album.cover_url %}

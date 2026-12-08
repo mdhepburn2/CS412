@@ -21,6 +21,7 @@ urlpatterns = [
     path('profile/', UserProfileView.as_view(), name='musicbox_user_profile'),
     path('profile/update', UpdateProfileView.as_view(), name='musicbox_update_profile'),
     path('profile/<int:pk>', ProfileDetailView.as_view(), name='musicbox_profile'),
+    path('profile/<int:pk>/stats', ProfileStatsView.as_view(), name='musicbox_profile_stats'),
     path('profile/<int:pk>/follow', NewFollowView.as_view(), name='musicbox_follow'),
     path('profile/<int:pk>/unfollow', DeleteFollowView.as_view(), name='musicbox_unfollow'),
 
