@@ -482,6 +482,65 @@ input[type="submit"]:hover {
     color: var(--sticker);
 }
 
+/* clickable stars on the review form (built by star-rating.js) */
+.star-input-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0.4rem 0 1rem;
+}
+
+.star-input {
+    margin-bottom: 0;
+    cursor: pointer;
+    user-select: none; /* stop fast clicks from highlighting the stars */
+}
+
+.star-input:focus-visible {
+    outline: 2px solid var(--sticker);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.star-readout {
+    min-width: 6.5rem; /* fits "Not rated yet" so the heart doesn't jump around while hovering */
+    color: var(--muted);
+}
+
+/* heart button + "Liked"/"Not liked" that replaces the liked checkbox */
+.heart-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    background: none;
+    border: none;
+    font: inherit;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.heart-icon {
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--line);
+}
+
+.heart-input:hover .heart-icon {
+    color: color-mix(in srgb, var(--heart) 60%, var(--line));
+}
+
+.heart-input.is-liked,
+.heart-input.is-liked .heart-icon {
+    color: var(--heart);
+}
+
+.heart-input:focus-visible {
+    outline: 2px solid var(--heart);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
 /* list of every review on the album page */
 .album-reviews {
     max-width: 760px;

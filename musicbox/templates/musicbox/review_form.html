@@ -5,6 +5,7 @@
 -->
 
 {% extends 'musicbox/base.html' %}
+{% load static %}
 
 {% block content %}
     <form action="" method="POST" class="form-panel">
@@ -13,4 +14,7 @@
 
         <input type="submit" value="Review">
     </form>
+
+    <!-- swaps the rating dropdown for hover/click stars -->
+    <script src="{% static 'star-rating.js' %}"></script>
 {% endblock %}
