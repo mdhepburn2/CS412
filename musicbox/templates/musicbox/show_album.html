@@ -43,6 +43,27 @@
                 {% else %}
                     <a href="{% url 'create_review' album.external_id %}" class="button-link">Review this album</a>
                 {% endif %}
+
+                <!-- put this album in one of the user's top four slots -->
+                <p class="favorite-label">Add to top four?</p>
+                <form method="POST" action="{% url 'add_favorite' album.external_id %}" class="favorite-form">
+                    {% csrf_token %}
+                    <select name="position">
+                        {% for slot in top_four_slots %}
+                            <option value="{{slot.position}}">
+                                #{{slot.position}}{% if slot.album %} (replaces {{slot.album.title}}){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit">Add</button>
+                </form>
+
+                {% if in_top_four %}
+                    <form method="POST" action="{% url 'remove_favorite' album.external_id %}" class="favorite-form remove">
+                        {% csrf_token %}
+                        <button type="submit">Remove from top four</button>
+                    </form>
+                {% endif %}
             {% endif %}
         </div>
     </div>

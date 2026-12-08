@@ -133,6 +133,11 @@ class AlbumDetailView(DetailView):
         if self.request.user.is_authenticated:
             profile = Profile.objects.get(user=self.request.user)
             review = Review.objects.filter(album=context['album'],profile=profile).first()
+
+            # what's in each of the user's top four slots, for the dropdown
+            favorites = {f.position: f.album for f in profile.get_top_four()}
+            context['top_four_slots'] = [{'position': p, 'album': favorites.get(p)} for p in range(1, 5)]
+            context['in_top_four'] = context['album'] in favorites.values()
         else:
             review = None
         context['user_review'] = review
@@ -259,6 +264,46 @@ class DeleteFollowView(MusicLRM, TemplateView):
 
         # redirect to same page so the url stays consistent
         return redirect('musicbox_profile', pk=pk)
+
+class AddFavoriteView(MusicLRM, View):
+    '''view to put an album in one of the logged in user's top four slots'''
+
+    def post(self, request, *args, **kwargs):
+        '''place the album in the chosen slot, replacing whatever was there'''
+        album = get_or_cache_album(self.kwargs.get('id'))
+        if album is None:
+            raise Http404('Album not found')
+
+        profile = self.get_user_profile()
+
+        # only accept slots 1-4
+        try:
+            position = int(request.POST.get('position'))
+        except (TypeError, ValueError):
+            return redirect('show_album', id=album.external_id)
+        if position not in range(1, 5):
+            return redirect('show_album', id=album.external_id)
+
+        # fill the slot, or swap out the album that was there (position is unique per profile)
+        FavoriteAlbum.objects.update_or_create(
+            profile=profile, position=position,
+            defaults={'album': album},
+        )
+
+        return redirect('musicbox_user_profile')
+
+class RemoveFavoriteView(MusicLRM, View):
+    '''view to take an album out of the logged in user's top four'''
+
+    def post(self, request, *args, **kwargs):
+        '''remove the album from the top four and go back to the album'''
+        id = self.kwargs.get('id')
+        profile = self.get_user_profile()
+
+        # filter().delete() does nothing if it wasn't in the top four
+        FavoriteAlbum.objects.filter(profile=profile, album__external_id=id).delete()
+
+        return redirect('show_album', id=id)
 
 class HomeView(TemplateView):
     '''view for the home page'''

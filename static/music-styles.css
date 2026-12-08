@@ -367,6 +367,74 @@ input[type="submit"]:hover {
     border-color: var(--sticker);
 }
 
+/* small label above the top four dropdown, in the wide heading cut like a record label */
+.favorite-label {
+    margin: 1.75rem 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-stretch: 125%;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* pull the form up close to its label */
+.favorite-label + .favorite-form {
+    margin-top: 0.5rem;
+}
+
+/* add to top four: slot dropdown and button on one row under the review button */
+.favorite-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 440px;
+    margin-top: 1rem;
+}
+
+.favorite-form select {
+    flex: 1 1 12rem;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* outlined so "Review this album" stays the main action */
+.favorite-form button {
+    padding: 0.65rem 1.2rem;
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.favorite-form button:hover {
+    color: var(--sticker);
+    border-color: var(--sticker);
+}
+
+/* remove is a quiet text button under the add form */
+.favorite-form.remove {
+    margin-top: 0.5rem;
+}
+
+.favorite-form.remove button {
+    padding: 0;
+    border: none;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.favorite-form.remove button:hover {
+    color: var(--heart);
+}
+
 .rating {
     color: var(--sticker);
     font-weight: 700;

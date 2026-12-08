@@ -26,7 +26,7 @@ class Profile(models.Model):
 
     def get_top_four(self):
         '''get this profiles top 4 albums'''
-        return FavoriteAlbum.objects.filter(profile=self).order_by('-position')
+        return FavoriteAlbum.objects.filter(profile=self).order_by('position')
 
     def get_following(self):
         '''get all others this profile follows'''
@@ -129,8 +129,8 @@ class FavoriteAlbum(models.Model):
     )
 
     class Meta:
-        '''one album per top four slot, and an album can only be in a top four once'''
-        unique_together = [('profile', 'position'), ('profile', 'album')]
+        '''one album per top four slot (the same album can fill more than one slot)'''
+        unique_together = [('profile', 'position')]
 
     def __str__(self):
         '''return a string representation of a favorite album'''
