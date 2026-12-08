@@ -1,0 +1,21 @@
+<!--
+    File: update_profile_form.html
+    Author: Matthew Hepburn (mhepburn@bu.edu), 12/8/2026
+    Description: Form to update the logged in user's musicbox profile
+-->
+
+{% extends 'musicbox/base.html' %}
+
+{% block content %}
+    <h2>Update @{{profile.username}}</h2>
+
+    <form action="" method="POST" class="form-panel">
+        {% csrf_token %}
+        <table>
+            {{form.as_table}}
+        </table>
+
+        <input type="submit" value="Update">
+        <a href="{% url 'musicbox_profile' profile.pk %}">Cancel</a>
+    </form>
+{% endblock %}

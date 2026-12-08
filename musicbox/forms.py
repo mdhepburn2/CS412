@@ -22,6 +22,17 @@ class UpdateReviewForm(forms.ModelForm):
         fields = ['rating', 'liked', 'text']
 
 
+class UpdateProfileForm(forms.ModelForm):
+    '''A form to handle updating a profile'''
+
+    class Meta:
+        '''associate this form with a profile from db'''
+        model = Profile
+        fields = [
+            'bio',
+            'profile_image_url'
+        ]
+
 class CreateProfileForm(forms.ModelForm):
     '''A form to handle creating a new profile'''
 

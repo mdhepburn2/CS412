@@ -28,6 +28,11 @@
                     <a href="{% url 'musicbox_follow' profile.pk %}" class="button-link">Follow</a>
                 {% endif %}
             {% endif %}
+
+            <!-- only the owner of the profile can update it -->
+            {% if profile.user == request.user %}
+                <a href="{% url 'musicbox_update_profile' %}" class="button-link">Update profile</a>
+            {% endif %}
         </div>
     </div>
 

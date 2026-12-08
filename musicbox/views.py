@@ -166,6 +166,10 @@ class ReviewUpdateView(MusicLRM, UpdateView):
     template_name = 'musicbox/review_update.html'
     model = Review
     form_class = UpdateReviewForm
+    
+    def get_queryset(self):
+        '''only look at the logged in user's reviews, so anyone else gets a 404'''
+        return Review.objects.filter(profile__user=self.request.user)
 
 class ReviewDeleteView(MusicLRM, DeleteView):
     '''class to delete a review, only for the user who wrote it'''
@@ -240,6 +244,23 @@ class UserProfileView(MusicLRM, ProfileDetailView):
         if profile is None:
             raise Http404('No MusicBox profile for this account')
         return profile
+
+class UpdateProfileView(MusicLRM, UpdateView):
+    '''view to handle updating the logged in user's profile'''
+
+    form_class = UpdateProfileForm
+    template_name = 'musicbox/update_profile_form.html'
+    model = Profile
+
+    def get_context_data(self, **kwargs):
+        '''add profile being updated to context'''
+        context = super().get_context_data(**kwargs)
+        context['profile'] = self.get_user_profile()
+        return context
+
+    def get_object(self, queryset = ...):
+        '''get the signed in user profile as the object'''
+        return self.get_user_profile()
 
 class NewFollowView(MusicLRM, TemplateView):
     '''view to follow a profile, then go back to that profile'''

@@ -20,6 +20,10 @@ class Profile(models.Model):
         '''return a string representation of a profile'''
         return f'@{self.username}'
 
+    def get_absolute_url(self):
+        '''return url to profile'''
+        return reverse('musicbox_profile', kwargs={'pk': self.pk})
+
     def get_all_reviews(self):
         '''get all the reviews made by this user'''
         return Review.objects.filter(profile=self).order_by('-timestamp')
