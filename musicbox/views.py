@@ -167,6 +167,20 @@ class ReviewUpdateView(MusicLRM, UpdateView):
     model = Review
     form_class = UpdateReviewForm
 
+class ReviewDeleteView(MusicLRM, DeleteView):
+    '''class to delete a review, only for the user who wrote it'''
+    template_name = 'musicbox/review_delete.html'
+    model = Review
+    context_object_name = 'review'
+
+    def get_queryset(self):
+        '''only look at the logged in user's reviews, so anyone else gets a 404'''
+        return Review.objects.filter(profile__user=self.request.user)
+
+    def get_success_url(self):
+        '''go back to the album the review was for'''
+        return reverse('show_album', kwargs={'id': self.object.album.external_id})
+
 class ReviewDetailView(DetailView):
     '''class to show a review'''
     template_name = 'musicbox/review.html'

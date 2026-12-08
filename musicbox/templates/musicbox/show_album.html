@@ -40,6 +40,7 @@
             {% if user.is_authenticated %}
                 {% if user_review %}
                     <a href="{% url 'update_review' user_review.pk %}" class="button-link">Update review</a>
+                    <a href="{% url 'delete_review' user_review.pk %}" class="button-link delete">Delete review</a>
                 {% else %}
                     <a href="{% url 'create_review' album.external_id %}" class="button-link">Review this album</a>
                 {% endif %}

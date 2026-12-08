@@ -18,6 +18,7 @@ urlpatterns = [
     path('album/<int:id>/unfavorite', RemoveFavoriteView.as_view(), name='remove_favorite'),
     path('review/<int:pk>', ReviewDetailView.as_view(), name='show_review'),
     path('review/<int:pk>/update', ReviewUpdateView.as_view(), name='update_review'),
+    path('review/<int:pk>/delete', ReviewDeleteView.as_view(), name='delete_review'),
     path('profile/', UserProfileView.as_view(), name='musicbox_user_profile'),
     path('profile/<int:pk>', ProfileDetailView.as_view(), name='musicbox_profile'),
     path('profile/<int:pk>/follow', NewFollowView.as_view(), name='musicbox_follow'),

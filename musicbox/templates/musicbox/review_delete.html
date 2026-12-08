@@ -1,0 +1,22 @@
+<!--
+    File: review_delete.html
+    Author: Matthew Hepburn (mhepburn@bu.edu), 12/8/2026
+    Description: Confirmation page to delete a review the user wrote
+-->
+
+{% extends 'musicbox/base.html' %}
+
+{% block content %}
+    <h2>Delete review?</h2>
+    <form action="" method="POST" class="form-panel">
+        {% csrf_token %}
+        <p>
+            Are you sure you want to delete your review of
+            <strong>{{review.album.title}}</strong> by {{review.album.artist_name}}?
+            This can't be undone.
+        </p>
+
+        <input type="submit" value="Delete">
+        <a href="{% url 'show_review' review.pk %}">Cancel</a>
+    </form>
+{% endblock %}

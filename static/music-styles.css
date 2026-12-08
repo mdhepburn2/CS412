@@ -367,6 +367,18 @@ input[type="submit"]:hover {
     border-color: var(--sticker);
 }
 
+/* delete is an outline in the heart pink so it reads as the destructive action */
+.button-link.delete {
+    background: transparent;
+    color: var(--heart);
+    border: 1px solid var(--heart);
+}
+
+.button-link.delete:hover {
+    color: var(--vinyl);
+    background: var(--heart);
+}
+
 /* small label above the top four dropdown, in the wide heading cut like a record label */
 .favorite-label {
     margin: 1.75rem 0 0;

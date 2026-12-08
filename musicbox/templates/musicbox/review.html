@@ -35,6 +35,12 @@
             {% else %}
                 <p class="review-text">No written review.</p>
             {% endif %}
+
+            <!-- only the user who wrote the review can change or delete it -->
+            {% if review.profile.user == user %}
+                <a href="{% url 'update_review' review.pk %}" class="button-link">Update review</a>
+                <a href="{% url 'delete_review' review.pk %}" class="button-link delete">Delete review</a>
+            {% endif %}
         </div>
     </div>
 {% endblock %}
