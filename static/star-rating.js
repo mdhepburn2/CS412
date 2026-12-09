@@ -30,9 +30,22 @@ document.addEventListener('DOMContentLoaded', () => {
         return parseInt(select.value) || 0;
     }
 
-    // draw the stars filled to a rating without saving it
+    // each star takes up its own width plus the letter-spacing after it.
+    // measured every time so it's right even if the font loads late.
+    function starSizes() {
+        const cell = stars.querySelector('.stars-empty').getBoundingClientRect().width / 5;
+        const spacing = parseFloat(getComputedStyle(stars).letterSpacing) || 0;
+        return { cell: cell, glyph: cell - spacing };
+    }
+
+    // draw the stars filled to a rating without saving it.
+    // a half star stops in the middle of the star itself, not the middle of
+    // star + spacing (that's what made a simple percent fill run past half).
     function show(rating) {
-        fill.style.width = (rating * 10) + '%';
+        const { cell, glyph } = starSizes();
+        const wholeStars = Math.floor(rating / 2);
+        const hasHalf = rating % 2 === 1;
+        fill.style.width = (wholeStars * cell + (hasHalf ? glyph / 2 : 0)) + 'px';
         const count = rating / 2;
         readout.textContent = rating ? `${count} star${count === 1 ? '' : 's'}` : 'Not rated yet';
     }
@@ -46,10 +59,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // which half star is under the mouse (1 = left half of the first star)
+    // uses the same middle-of-the-star line as show() so hover matches the fill
     function ratingAt(mouseX) {
-        const box = stars.getBoundingClientRect();
-        const fraction = (mouseX - box.left) / box.width;
-        return Math.min(10, Math.max(1, Math.ceil(fraction * 10)));
+        const { cell, glyph } = starSizes();
+        const x = mouseX - stars.getBoundingClientRect().left;
+        const star = Math.floor(x / cell);        // which star (0-4)
+        const inStar = x - star * cell;           // how far into that star
+        const rating = star * 2 + (inStar < glyph / 2 ? 1 : 2);
+        return Math.min(10, Math.max(1, rating));
     }
 
     stars.addEventListener('mousemove', (event) => show(ratingAt(event.clientX)));

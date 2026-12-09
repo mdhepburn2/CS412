@@ -146,6 +146,7 @@ class AlbumDetailView(DetailView):
         return album
 
     def get_context_data(self, **kwargs):
+        '''add the logged in user's review of this album to context, if they have one'''
         context = super().get_context_data(**kwargs)
         if self.request.user.is_authenticated:
             profile = Profile.objects.get(user=self.request.user)
