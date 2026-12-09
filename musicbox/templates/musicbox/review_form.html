@@ -8,12 +8,27 @@
 {% load static %}
 
 {% block content %}
-    <form action="" method="POST" class="form-panel">
-        {% csrf_token %}
-        {{form}}
+    <div class="detail review-editor">
+        <!-- the album being reviewed -->
+        <a href="{% url 'show_album' album.external_id %}" class="cover">
+            {% if album.cover_url %}
+                <img src="{{album.cover_url}}" alt="Cover of {{album.title}}">
+            {% endif %}
+        </a>
 
-        <input type="submit" value="Review">
-    </form>
+        <div>
+            <h2><a href="{% url 'show_album' album.external_id %}">{{album.title}}</a></h2>
+            <h3>By {{album.artist_name}}{% if album.release_date %} · {{album.release_date|date:"Y"}}{% endif %}</h3>
+
+            <form action="" method="POST" class="form-panel">
+                {% csrf_token %}
+                {{form}}
+
+                <input type="submit" value="Review">
+                <a href="{% url 'show_album' album.external_id %}">Cancel</a>
+            </form>
+        </div>
+    </div>
 
     <!-- swaps the rating dropdown for hover/click stars -->
     <script src="{% static 'star-rating.js' %}"></script>

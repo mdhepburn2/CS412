@@ -174,6 +174,12 @@ class ReviewCreateView(MusicLRM, CreateView):
         response = super().form_valid(form)
         return response
 
+    def get_context_data(self, **kwargs):
+        '''add the album being reviewed to context'''
+        context = super().get_context_data(**kwargs)
+        context['album'] = Album.objects.get(external_id=self.kwargs['id'])
+        return context
+
 class ReviewUpdateView(MusicLRM, UpdateView):
     '''class to update a review'''
     template_name = 'musicbox/review_update.html'
@@ -183,6 +189,13 @@ class ReviewUpdateView(MusicLRM, UpdateView):
     def get_queryset(self):
         '''only look at the logged in user's reviews, so anyone else gets a 404'''
         return Review.objects.filter(profile__user=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        '''add the album being reviewed to context'''
+        context = super().get_context_data(**kwargs)
+        # this url only has the review's pk (no album id), so get the album from the review
+        context['album'] = self.object.album
+        return context
 
 class ReviewDeleteView(MusicLRM, DeleteView):
     '''class to delete a review, only for the user who wrote it'''
