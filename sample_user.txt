@@ -1,2 +1,7 @@
+For mini insta
 username: kingjames
 password: bronnybryce
+
+For final project:
+username: jordan.lee
+password: musicbox2026
